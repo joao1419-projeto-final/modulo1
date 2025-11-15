@@ -24,10 +24,12 @@ Logback para logging
 
     com docker:
         # Clonar o projeto
-            git clone https://github.com/SEU_USUARIO/modulo1.git
+            git clone https://github.com/joao1419/modulo-1
             cd modulo1
 
             # Subir containers
+            mvn clean package -DskipTests
+
             docker-compose up --build
                 A aplicação ficará disponível em http://localhost:8080.
 
