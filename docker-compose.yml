@@ -1,32 +1,33 @@
+version: "3.8"
+
 services:
-  modulo1-mysql:
+  mysql:
     image: mysql:8.0
     container_name: modulo1-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: modulo1
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: admin
     ports:
       - "3306:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
+    networks:
+      - modulo1-net
 
-  modulo1-mongo:
+  mongo:
     image: mongo:6.0
     container_name: modulo1-mongo
     ports:
       - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
+    networks:
+      - modulo1-net
 
-  modulo1-opensearch:
-    image: opensearchproject/opensearch:2.17.0
+  opensearch:
+    image: opensearchproject/opensearch:2.12.0
     container_name: modulo1-opensearch
     environment:
-      discovery.type: single-node
-      plugins.security.disabled: "true"
-      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      - discovery.type=single-node
+      - cluster.name=graylog
+      - plugins.security.disabled=true
+      - OPENSEARCH_JAVA_OPTS=-Xms2g -Xmx2g
     ulimits:
       memlock:
         soft: -1
@@ -34,32 +35,45 @@ services:
     ports:
       - "9200:9200"
       - "9600:9600"
-    volumes:
-      - opensearch-data:/usr/share/opensearch/data
+    networks:
+      - modulo1-net
 
-  modulo1-graylog:
+  graylog:
     image: graylog/graylog:5.2
     container_name: modulo1-graylog
     environment:
-      GRAYLOG_ROOT_PASSWORD_SHA2: $(echo -n "admin" | sha256sum | awk '{print $1}')
-      GRAYLOG_HTTP_EXTERNAL_URI: "http://127.0.0.1:9000/"
+      GRAYLOG_HTTP_EXTERNAL_URI: "http://localhost:9000/"
+      GRAYLOG_PASSWORD_SECRET: "123456789abc"
+      GRAYLOG_ROOT_USERNAME: "admin"
+      GRAYLOG_ROOT_PASSWORD_SHA2: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"
+      GRAYLOG_MONGODB_URI: "mongodb://mongo:27017/graylog"
+      GRAYLOG_OPENSEARCH_HOSTS: "http://opensearch:9200"
     depends_on:
-      - modulo1-opensearch
-      - modulo1-mongo
+      - mongo
+      - opensearch
     ports:
       - "9000:9000"
       - "12201:12201/udp"
+    networks:
+      - modulo1-net
 
-  modulo1-app:
-    build: .
+  app:
     container_name: modulo1-app
-    depends_on:
-      - modulo1-mysql
-      - modulo1-opensearch
+    build: .
     ports:
       - "8080:8080"
+    depends_on:
+      - mysql
+      - opensearch
+    networks:
+      - modulo1-net
+    command: >
+      sh -c "dockerize 
+      -wait tcp://mysql:3306 
+      -wait tcp://opensearch:9200 
+      -timeout 180s &&
+      java -jar app.jar"
 
-volumes:
-  mysql-data:
-  mongo-data:
-  opensearch-data:
+networks:
+  modulo1-net:
+    driver: bridge
