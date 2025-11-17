@@ -46,5 +46,8 @@ Thumbs.db
 # Docker
 # -------------------
 docker-compose.override.yml
-*.env
+.env
+!.env.example
 volume-data/
+
+

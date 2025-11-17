@@ -1,27 +1,65 @@
-version: "3.9"
 services:
-  banco:
+  modulo1-mysql:
     image: mysql:8.0
-    container_name: modulo1-banco-1
+    container_name: modulo1-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: admin
       MYSQL_DATABASE: modulo1
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
     ports:
       - "3306:3306"
     volumes:
-      - db_data:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
 
-  app:
-    build: .
-    container_name: modulo1-app-1
+  modulo1-mongo:
+    image: mongo:6.0
+    container_name: modulo1-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  modulo1-opensearch:
+    image: opensearchproject/opensearch:2.17.0
+    container_name: modulo1-opensearch
+    environment:
+      discovery.type: single-node
+      plugins.security.disabled: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+
+  modulo1-graylog:
+    image: graylog/graylog:5.2
+    container_name: modulo1-graylog
+    environment:
+      GRAYLOG_ROOT_PASSWORD_SHA2: $(echo -n "admin" | sha256sum | awk '{print $1}')
+      GRAYLOG_HTTP_EXTERNAL_URI: "http://127.0.0.1:9000/"
     depends_on:
-      - banco
+      - modulo1-opensearch
+      - modulo1-mongo
+    ports:
+      - "9000:9000"
+      - "12201:12201/udp"
+
+  modulo1-app:
+    build: .
+    container_name: modulo1-app
+    depends_on:
+      - modulo1-mysql
+      - modulo1-opensearch
     ports:
       - "8080:8080"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://banco:3306/modulo1?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
 
 volumes:
-  db_data:
+  mysql-data:
+  mongo-data:
+  opensearch-data:
