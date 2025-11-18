@@ -1,16 +1,30 @@
-# Use Java 17
-FROM eclipse-temurin:17-jdk
+# =========================
+# 1️⃣ Build do JAR com Maven
+# =========================
+FROM maven:3.9.4-eclipse-temurin-17 AS build
+
+# Diretório de trabalho no container
+WORKDIR /app
+
+# Copia arquivos de configuração do Maven
+COPY pom.xml .
+COPY src ./src
+
+# Faz o build do JAR (ignora testes)
+RUN mvn clean package -DskipTests
+
+# =========================
+# 2️⃣ Imagem final só com JRE e JAR
+# =========================
+FROM eclipse-temurin:17-jdk-jammy
 
 WORKDIR /app
 
-# Instala wget e dockerize
-RUN apt-get update && apt-get install -y wget \
-    && wget https://github.com/jwilder/dockerize/releases/download/v0.6.1/dockerize-linux-amd64-v0.6.1.tar.gz \
-    && tar -C /usr/local/bin -xzvf dockerize-linux-amd64-v0.6.1.tar.gz \
-    && rm dockerize-linux-amd64-v0.6.1.tar.gz
+# Copia JAR gerado na fase de build
+COPY --from=build /app/target/*.jar app.jar
 
-# Copia o JAR da aplicação
-COPY target/modulo1-0.0.1-SNAPSHOT.jar app.jar
+# Expõe porta do Spring Boot
+EXPOSE 8080
 
-# Espera os serviços e inicia a aplicação
-ENTRYPOINT ["dockerize", "-wait", "tcp://mysql:3306", "-wait", "tcp://opensearch:9200", "-timeout", "120s", "java", "-jar", "app.jar"]
+# Comando para iniciar a aplicação
+ENTRYPOINT ["java", "-jar", "app.jar"]

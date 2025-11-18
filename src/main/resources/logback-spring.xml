@@ -1,18 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+
+    <!-- ========================= -->
+    <!-- Console appender -->
+    <!-- ========================= -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <appender name="GELF" class="de.siegmar.logbackgelf.GelfUdpAppender">
+    <!-- ========================= -->
+    <!-- GELF TCP appender (Graylog) -->
+    <!-- ========================= -->
+    <appender name="GELF" class="de.siegmar.logbackgelf.GelfTcpAppender">
+        <!-- Host do Graylog, definido no .env -->
         <host>${GRAYLOG_HOST}</host>
+        <!-- Porta GELF TCP -->
         <port>12201</port>
         <encoder class="de.siegmar.logbackgelf.GelfEncoder" />
     </appender>
 
+    <!-- ========================= -->
+    <!-- Logger root -->
+    <!-- ========================= -->
     <root level="INFO">
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="GELF" />
     </root>
+
 </configuration>

@@ -4,76 +4,96 @@ services:
   mysql:
     image: mysql:8.0
     container_name: modulo1-mysql
+    env_file: .env
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: modulo1
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
     ports:
-      - "3306:3306"
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
     networks:
       - modulo1-net
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
 
   mongo:
     image: mongo:6.0
     container_name: modulo1-mongo
     ports:
-      - "27017:27017"
+      - "${MONGO_PORT}:27017"
+    volumes:
+      - mongo-data:/data/db
     networks:
       - modulo1-net
+    healthcheck:
+      test: [ "CMD-SHELL", "mongosh --eval 'db.runCommand({ ping: 1 })' || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   opensearch:
-    image: opensearchproject/opensearch:2.12.0
+    image: opensearchproject/opensearch:2.9.0
     container_name: modulo1-opensearch
+    env_file: .env
     environment:
-      - discovery.type=single-node
-      - cluster.name=graylog
-      - plugins.security.disabled=true
-      - OPENSEARCH_JAVA_OPTS=-Xms2g -Xmx2g
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
+      discovery.type: single-node
+      cluster.name: graylog
+      plugins.security.disabled: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: ${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
     ports:
-      - "9200:9200"
-      - "9600:9600"
+      - "${OPENSEARCH_PORT}:9200"
+      - "${OPENSEARCH_METRICS_PORT}:9600"
     networks:
       - modulo1-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
 
   graylog:
     image: graylog/graylog:5.2
     container_name: modulo1-graylog
+    env_file: .env
     environment:
-      GRAYLOG_HTTP_EXTERNAL_URI: "http://localhost:9000/"
-      GRAYLOG_PASSWORD_SECRET: "123456789abc"
-      GRAYLOG_ROOT_USERNAME: "admin"
-      GRAYLOG_ROOT_PASSWORD_SHA2: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"
+      GRAYLOG_HTTP_EXTERNAL_URI: ${GRAYLOG_HTTP_EXTERNAL_URI}
+      GRAYLOG_PASSWORD_SECRET: ${GRAYLOG_PASSWORD_SECRET}
+      GRAYLOG_ROOT_USERNAME: ${GRAYLOG_ROOT_USERNAME}
+      GRAYLOG_ROOT_PASSWORD_SHA2: ${GRAYLOG_ROOT_PASSWORD_SHA2}
       GRAYLOG_MONGODB_URI: "mongodb://mongo:27017/graylog"
       GRAYLOG_OPENSEARCH_HOSTS: "http://opensearch:9200"
     depends_on:
       - mongo
       - opensearch
     ports:
-      - "9000:9000"
-      - "12201:12201/udp"
+      - "${GRAYLOG_PORT}:9000"
+      - "12201:12201/tcp"   # GELF TCP
+      - "12201:12201/udp"   # Opcional mas recomendado manter
     networks:
       - modulo1-net
 
   app:
     container_name: modulo1-app
     build: .
-    ports:
-      - "8080:8080"
+    env_file: .env
     depends_on:
-      - mysql
-      - opensearch
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT}:8080"
     networks:
       - modulo1-net
-    command: >
-      sh -c "dockerize 
-      -wait tcp://mysql:3306 
-      -wait tcp://opensearch:9200 
-      -timeout 180s &&
-      java -jar app.jar"
 
 networks:
   modulo1-net:
     driver: bridge
+
+volumes:
+  mysql-data:
+  mongo-data:
