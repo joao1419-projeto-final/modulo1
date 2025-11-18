@@ -22,9 +22,10 @@ Maven
 
 Logback para logging
 
-🚀 Rodando a aplicação com Docker
+# Rodando a aplicação com Docker
 # 1. Clonar o projeto
 git clone https://github.com/joao1419/modulo-1
+
 cd modulo-1
 
 # 2. Build da aplicação
@@ -39,32 +40,39 @@ A aplicação ficará disponível em: http://localhost:8080
 O Graylog ficará disponível em: http://localhost:9000
 
 Usuário Graylog: admin
+
 Senha Graylog: admin (ou a que você configurou no docker-compose.yml)
 
-⚡ Endpoints
+# Endpoints
 
 Base URL: http://localhost:8080/pessoas
 
 GET	/pessoas	Lista todas as pessoas ativas (paginação)
+
 GET	/pessoas/{id}	Retorna os detalhes de uma pessoa
+
 POST	/pessoas	Cria uma nova pessoa
+
 PUT	/pessoas/{id}	Atualiza os dados de uma pessoa
+
 DELETE	/pessoas/{id}	Deleta ou desativa uma pessoa
-Exemplo de POST /pessoas
+
+Exemplo de POST /pessoas:
 {
   "nome": "",
   "dtNascimento": "1990-05-15",
   "ativo": true
 }
 
-📝 Observações
+# Observações
 
 Apenas pessoas com ativo = true são retornadas nos endpoints de listagem.
 
 A aplicação cria o banco e as tabelas automaticamente via JPA/Hibernate.
+ 
 
-📌 Logs
-1️⃣ Logs no console
+# Logs
+    Logs no console
 
 Durante a execução, todos os logs do Spring Boot aparecerão no console.
 
@@ -80,7 +88,9 @@ A aplicação já está configurada para enviar logs GELF para Graylog usando lo
 
 Certifique-se de que MySQL, MongoDB e OpenSearch estejam funcionando antes de subir o Graylog e a aplicação.
 
-Para reiniciar tudo, use:
+# Para reiniciar tudo, use:
+
 
 docker-compose down
+
 docker-compose up --build
