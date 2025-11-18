@@ -6,7 +6,7 @@ Este projeto implementa uma API REST de Pessoa utilizando Spring Boot 3 e MySQL,
 
 A API permite criar, listar, atualizar e deletar pessoas, retornando apenas aquelas que estão ativas, com paginação de 10 itens por página.
 
-🔧 Tecnologias
+# Tecnologias
 
 Java 17
 
