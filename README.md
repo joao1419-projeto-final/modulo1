@@ -72,11 +72,10 @@ A aplicação cria o banco e as tabelas automaticamente via JPA/Hibernate.
  
 
 # Logs
-    Logs no console
 
 Durante a execução, todos os logs do Spring Boot aparecerão no console.
 
-2️⃣ Logs no Graylog
+ # Logs no Graylog
 
 Os logs também podem ser visualizados no Graylog (porta 9000):
 
