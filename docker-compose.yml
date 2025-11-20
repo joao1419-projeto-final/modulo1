@@ -1,99 +1,136 @@
-version: "3.8"
+version: "3.9"
+
+networks:
+  modulo1-network:
+    driver: bridge
 
 services:
+
+  # ======================
+  # MYSQL
+  # ======================
   mysql:
     image: mysql:8.0
     container_name: modulo1-mysql
-    env_file: .env
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: Root@1234Secure
+      MYSQL_DATABASE: modulo1db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass123
     ports:
-      - "${MYSQL_PORT}:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
-    networks:
-      - modulo1-net
+      - "3306:3306"
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}" ]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-
-
-  mongo:
-    image: mongo:6.0
-    container_name: modulo1-mongo
-    ports:
-      - "${MONGO_PORT}:27017"
-    volumes:
-      - mongo-data:/data/db
-    networks:
-      - modulo1-net
-    healthcheck:
-      test: [ "CMD-SHELL", "mongosh --eval 'db.runCommand({ ping: 1 })' || exit 1" ]
+      test: ["CMD-SHELL", "mysqladmin ping -uroot --password=$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  opensearch:
-    image: opensearchproject/opensearch:2.9.0
-    container_name: modulo1-opensearch
-    env_file: .env
-    environment:
-      discovery.type: single-node
-      cluster.name: graylog
-      plugins.security.disabled: "true"
-      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
-      OPENSEARCH_INITIAL_ADMIN_PASSWORD: ${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
-    ports:
-      - "${OPENSEARCH_PORT}:9200"
-      - "${OPENSEARCH_METRICS_PORT}:9600"
+
     networks:
-      - modulo1-net
+      - modulo1-network
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  # ======================
+  # MONGO
+  # ======================
+  mongo:
+    image: mongo:6.0
+    container_name: modulo1-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - modulo1-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9200"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
-      retries: 20
+      retries: 5
 
-  graylog:
-    image: graylog/graylog:5.2
-    container_name: modulo1-graylog
-    env_file: .env
+  # ======================
+  # OPENSEARCH
+  # ======================
+  opensearch:
+    image: opensearchproject/opensearch:2.8.0
+    container_name: modulo1-opensearch
     environment:
-      GRAYLOG_HTTP_EXTERNAL_URI: ${GRAYLOG_HTTP_EXTERNAL_URI}
-      GRAYLOG_PASSWORD_SECRET: ${GRAYLOG_PASSWORD_SECRET}
-      GRAYLOG_ROOT_USERNAME: ${GRAYLOG_ROOT_USERNAME}
-      GRAYLOG_ROOT_PASSWORD_SHA2: ${GRAYLOG_ROOT_PASSWORD_SHA2}
-      GRAYLOG_MONGODB_URI: "mongodb://mongo:27017/graylog"
-      GRAYLOG_OPENSEARCH_HOSTS: "http://opensearch:9200"
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+
+      # Segurança desativada
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - plugins.security.ssl.http.enabled=false
+      - plugins.security.ssl.transport.enabled=false
+
+      - compatibility.override_main_response_version=true
+
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+
+    networks:
+      - modulo1-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200 || exit 1"]
+      interval: 10s
+      retries: 20
+      timeout: 5s
+
+  # ======================
+  # GRAYLOG
+  # ======================
+  graylog:
+    image: graylog/graylog:5.0
+    container_name: modulo1-graylog
     depends_on:
+      mongo:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    environment:
+      GRAYLOG_PASSWORD_SECRET: "ThisIsVerySecretDontUseThis"
+      GRAYLOG_ROOT_PASSWORD_SHA2: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918" # senha: admin
+      GRAYLOG_HTTP_EXTERNAL_URI: "http://localhost:9000/"
+      GRAYLOG_ELASTICSEARCH_HOSTS: "http://opensearch:9200"
+    entrypoint: /usr/bin/tini -- /docker-entrypoint.sh
+    restart: always
+    ports:
+      - "9000:9000"
+      - "12201:12201/udp"
+    networks:
+      - modulo1-network
+    volumes:
+      - graylog-data:/usr/share/graylog/data
+
+  # ======================
+  # SPRING BOOT APP
+  # ======================
+  app:
+    build: .
+    container_name: modulo1-app
+    depends_on:
+      - mysql
       - mongo
       - opensearch
+      - graylog
+    environment:
+      GRAYLOG_HOST: graylog   # <-- ESSENCIAL PRO LOGBACK
     ports:
-      - "${GRAYLOG_PORT}:9000"
-      - "12201:12201/tcp"   # GELF TCP
-      - "12201:12201/udp"   # Opcional mas recomendado manter
+      - "8080:8080"
     networks:
-      - modulo1-net
-
-  app:
-    container_name: modulo1-app
-    build: .
-    env_file: .env
-    depends_on:
-      mysql:
-        condition: service_healthy
-    ports:
-      - "${APP_PORT}:8080"
-    networks:
-      - modulo1-net
-
-networks:
-  modulo1-net:
-    driver: bridge
+      - modulo1-network
 
 volumes:
   mysql-data:
   mongo-data:
+  graylog-data:
