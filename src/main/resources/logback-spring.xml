@@ -1,26 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<configuration scan="true" scanPeriod="30 seconds">
+<configuration scan="true">
 
-    <!-- Pega do ambiente (Docker) -->
-    <springProperty name="GRAYLOG_HOST" source="GRAYLOG_HOST" defaultValue="modulo1-graylog"/>
-
+    <!-- Console padrão -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
+    <!-- GELF TCP para o Graylog -->
     <appender name="GELF" class="de.siegmar.logbackgelf.GelfTcpAppender">
-        <host>${GRAYLOG_HOST}</host>
-        <port>12201</port>
+        <graylogHost>${GRAYLOG_HOST}</graylogHost>
+        <graylogPort>${GRAYLOG_PORT}</graylogPort>
+
+        <!-- padrão recomendado -->
+        <connectTimeout>5000</connectTimeout>
+        <reconnectDelay>2000</reconnectDelay>
 
         <encoder class="de.siegmar.logbackgelf.GelfEncoder">
-            <includeFullMdc>true</includeFullMdc>
+            <timestampPattern>yyyy-MM-dd HH:mm:ss</timestampPattern>
             <includeStackTrace>true</includeStackTrace>
-            <originHost>modulo1-app</originHost>
         </encoder>
     </appender>
 
+    <!-- ROOT LOGGER -->
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="GELF"/>
