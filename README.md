@@ -1,95 +1,129 @@
-# Módulo 1 – API CRUD de Pessoa
+# 📦 Módulo 1 – API Pessoa (Spring Boot + MySQL + Graylog + Docker)
 
-EMódulo 1 – API CRUD de Pessoa
+Projeto referente ao **Módulo 1**: API REST para gerenciamento de Pessoas utilizando:
 
-Este projeto implementa uma API REST de Pessoa utilizando Spring Boot 3 e MySQL, com suporte a Docker para fácil execução em qualquer ambiente.
+* Spring Boot 3
+* JPA + Hibernate
+* MySQL
+* Log centralizado com Graylog (UDP GELF)
+* Docker + Docker Compose
+* Padrão de camadas (Controller / Service / Repository)
+* CRUD completo
 
-A API permite criar, listar, atualizar e deletar pessoas, retornando apenas aquelas que estão ativas, com paginação de 10 itens por página.
+---
 
-# Tecnologias
+## Funcionalidades
 
-Java 17
-
-Spring Boot 3
-
-Spring Data JPA
-
-MySQL 8
-
-Docker & Docker Compose
-
-Maven
-
-Logback para logging
-
-# Rodando a aplicação com Docker
-# 1. Clonar o projeto
-git clone https://github.com/joao1419/modulo-1
-
-cd modulo-1
-
-# 2. Build da aplicação
-mvn clean package -DskipTests
-
-# 3. Subir containers
-docker-compose up --build
+* Criar pessoa
+* Listar pessoas ativas
+* Buscar pessoa por ID
+* Atualizar pessoa
+* Desativar pessoa (soft delete via campo `ativo`)
+* Logs enviados automaticamente para o Graylog via GELF UDP
 
 
-A aplicação ficará disponível em: http://localhost:8080
+## 🛠 Como Rodar o Projeto Usando Apenas Docker
 
-O Graylog ficará disponível em: http://localhost:9000
+### Subir toda a stack (APP + MySQL + MongoDB + OpenSearch + Graylog)
 
-Usuário Graylog: admin
+Na raiz do projeto, execute:
 
-Senha Graylog: admin (ou a que você configurou no docker-compose.yml)
+```bash
+docker compose up -d --build
+Isso vai:
 
-# Endpoints
+Buildar a aplicação Java
 
-Base URL: http://localhost:8080/pessoas
+Subir banco MySQL
 
-GET	/pessoas	Lista todas as pessoas ativas (paginação)
+Subir MongoDB
 
-GET	/pessoas/{id}	Retorna os detalhes de uma pessoa
+Subir OpenSearch
 
-POST	/pessoas	Cria uma nova pessoa
+Subir Graylog
 
-PUT	/pessoas/{id}	Atualiza os dados de uma pessoa
+Iniciar a API
 
-DELETE	/pessoas/{id}	Deleta ou desativa uma pessoa
+⚠️ Observação: Graylog e OpenSearch podem demorar alguns segundos para ficar totalmente operacionais. Aguarde cerca de 1-2 minutos após subir a stack.
 
-Exemplo de POST /pessoas:
+🔍 Testando a API
+➤ Listar pessoas ativas
+bash
+Copiar código
+GET http://localhost:8080/pessoas
+➤ Criar nova pessoa
+bash
+Copiar código
+POST http://localhost:8080/pessoas
+Content-Type: application/json
+
 {
-  "nome": "",
-  "dtNascimento": "1990-05-15",
-  "ativo": true
+    "nome": "nome exemplo",
+    "dtNascimento": "xxxx-xx-xx",
+    "ativo": true
 }
+➤ Buscar por ID
+bash
+Copiar código
+GET http://localhost:8080/pessoas/1
+➤ Atualizar
+bash
+Copiar código
+PUT http://localhost:8080/pessoas/1
+Content-Type: application/json
 
-# Observações
+{
+    "nome": "exemplo",
+    "dtNascimento": "1990-01-01",
+    "ativo": true
+}
+➤ Desativar (soft delete)
+bash
+Copiar código
+DELETE http://localhost:8080/pessoas/1
+📊 Acessando o Graylog
+Abra no navegador:
 
-Apenas pessoas com ativo = true são retornadas nos endpoints de listagem.
+arduino
+Copiar código
+http://localhost:9000
+Login padrão:
 
-A aplicação cria o banco e as tabelas automaticamente via JPA/Hibernate.
- 
+user: admin
 
-# Logs
+senha: admin
 
-Durante a execução, todos os logs do Spring Boot aparecerão no console.
+A senha já está configurada no docker-compose.yml para garantir login imediato.
 
- # Logs no Graylog
+Verificando se os logs estão chegando
+Vá em Search → Streams → All messages
 
-Os logs também podem ser visualizados no Graylog (porta 9000):
+Faça alguma requisição na API
 
-docker logs modulo1-graylog --tail 200
+Os logs devem aparecer automaticamente
 
+📝 Estrutura de Logs (GELF UDP)
+A aplicação envia logs para o Graylog usando:
 
-A aplicação já está configurada para enviar logs GELF para Graylog usando logback-spring.xml.
+logback-spring.xml
 
+Appender GELF UDP
 
-Certifique-se de que MySQL, MongoDB e OpenSearch estejam funcionando antes de subir o Graylog e a aplicação.
+Variável de ambiente GRAYLOG_HOST=modulo1-graylog
 
-# Para reiniciar tudo, use:
+Exemplo de log enviado:
 
+bash
+Copiar código
+INFO [PessoaService] Pessoa criada com sucesso - id=3
+🧹 Derrubando toda a stack
+bash
+Copiar código
+docker compose down
+Se quiser apagar bancos e dados persistidos:
 
-docker-compose down
+bash
+Copiar código
+docker compose down -v
+Isso garante que você comece sempre com dados zerados.
 
-docker-compose up --build

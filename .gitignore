@@ -1,53 +1,61 @@
-# -------------------
-# Build directories
-# -------------------
-/target/
-/build/
-*.class
-*.jar
+# ========================
+
+# Build
+
+# ========================
+
+target/
+
+# ========================
+
+# Logs
+
+# ========================
+
 *.log
 
-# -------------------
+# ========================
+
+# Arquivos de ambiente
+
+# ========================
+
+.env
+
+# ========================
+
 # IDEs
-# -------------------
-# IntelliJ IDEA
-/.idea/
+
+# ========================
+
 *.iml
-/out/
+.idea/
+.vscode/
+*.classpath
+*.project
+*.settings/
 
-# Spring Tool Suite (STS)
-/.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# ========================
 
-# NetBeans
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+# Sistema operacional
 
-# VS Code
-/.vscode/
+# ========================
 
-# -------------------
-# System files
-# -------------------
 .DS_Store
 Thumbs.db
-*.tmp
+
+# ========================
+
+# Outros
+
+# ========================
+
+*.jar
+*.war
+*.class
+*.out
 *.swp
-
-# -------------------
-# Docker
-# -------------------
-docker-compose.override.yml
-.env
-!.env.example
-volume-data/
+*.swo
 
 
+nul

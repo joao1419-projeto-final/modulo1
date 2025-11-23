@@ -7,8 +7,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class PessoaService {
 
@@ -16,6 +14,7 @@ public class PessoaService {
     private PessoaRepository pessoaRepository;
 
     public Pessoa criar(Pessoa pessoa) {
+        pessoa.setAtivo(true); // garante ativo ao criar
         return pessoaRepository.save(pessoa);
     }
 
@@ -23,20 +22,30 @@ public class PessoaService {
         return pessoaRepository.findByAtivoTrue(pageable);
     }
 
-    public Optional<Pessoa> buscarPorId(Long id) {
-        return pessoaRepository.findById(id);
+    public Pessoa buscarPorId(Long id) {
+        return pessoaRepository.findById(id)
+                .filter(Pessoa::getAtivo) // só retorna ativos
+                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada ou inativa"));
     }
 
     public Pessoa atualizar(Long id, Pessoa pessoaAtualizada) {
-        return pessoaRepository.findById(id).map(p -> {
-            p.setNome(pessoaAtualizada.getNome());
-            p.setDtNascimento(pessoaAtualizada.getDtNascimento());
-            p.setAtivo(pessoaAtualizada.getAtivo());
-            return pessoaRepository.save(p);
-        }).orElseThrow(() -> new RuntimeException("Pessoa não encontrada"));
+        return pessoaRepository.findById(id)
+                .filter(Pessoa::getAtivo)
+                .map(p -> {
+                    p.setNome(pessoaAtualizada.getNome());
+                    p.setDtNascimento(pessoaAtualizada.getDtNascimento());
+                    return pessoaRepository.save(p);
+                })
+                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada ou inativa"));
     }
 
     public void deletar(Long id) {
-        pessoaRepository.deleteById(id);
+        pessoaRepository.findById(id)
+                .filter(Pessoa::getAtivo)
+                .map(p -> {
+                    p.setAtivo(false); // soft delete
+                    return pessoaRepository.save(p);
+                })
+                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada ou inativa"));
     }
 }

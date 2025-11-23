@@ -5,6 +5,7 @@ import com.example.modulo1.service.PessoaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,28 +16,34 @@ public class PessoaController {
     private PessoaService pessoaService;
 
     @PostMapping
-    public Pessoa criarPessoa(@RequestBody Pessoa pessoa) {
-        return pessoaService.criar(pessoa);
+    public ResponseEntity<Pessoa> criarPessoa(@RequestBody Pessoa pessoa) {
+        Pessoa criada = pessoaService.criar(pessoa);
+        return ResponseEntity.status(201).body(criada);
     }
 
     @GetMapping
-    public Page<Pessoa> listarPessoas(@RequestParam(defaultValue = "0") int page) {
-        return pessoaService.listar(PageRequest.of(page, 10));
+    public ResponseEntity<Page<Pessoa>> listarPessoas(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(pessoaService.listar(PageRequest.of(page, size)));
     }
 
     @GetMapping("/{id}")
-    public Pessoa buscarPessoa(@PathVariable Long id) {
-        return pessoaService.buscarPorId(id)
-                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada"));
+    public ResponseEntity<Pessoa> buscarPessoa(@PathVariable Long id) {
+        Pessoa pessoa = pessoaService.buscarPorId(id);
+        return ResponseEntity.ok(pessoa);
     }
 
     @PutMapping("/{id}")
-    public Pessoa atualizarPessoa(@PathVariable Long id, @RequestBody Pessoa pessoa) {
-        return pessoaService.atualizar(id, pessoa);
+    public ResponseEntity<Pessoa> atualizarPessoa(@PathVariable Long id, @RequestBody Pessoa pessoa) {
+        Pessoa atualizada = pessoaService.atualizar(id, pessoa);
+        return ResponseEntity.ok(atualizada);
     }
 
     @DeleteMapping("/{id}")
-    public void deletarPessoa(@PathVariable Long id) {
+    public ResponseEntity<Void> deletarPessoa(@PathVariable Long id) {
         pessoaService.deletar(id);
+        return ResponseEntity.noContent().build();
     }
 }

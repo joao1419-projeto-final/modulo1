@@ -8,19 +8,17 @@
         </encoder>
     </appender>
 
-    <!-- GELF TCP para o Graylog -->
-    <appender name="GELF" class="de.siegmar.logbackgelf.GelfTcpAppender">
+    <!-- GELF UDP para Graylog -->
+    <appender name="GELF" class="de.siegmar.logbackgelf.GelfUdpAppender">
+        <!-- Variáveis vindas do docker-compose -->
         <graylogHost>${GRAYLOG_HOST}</graylogHost>
         <graylogPort>${GRAYLOG_PORT}</graylogPort>
 
-        <!-- padrão recomendado -->
-        <connectTimeout>5000</connectTimeout>
-        <reconnectDelay>2000</reconnectDelay>
-
-        <encoder class="de.siegmar.logbackgelf.GelfEncoder">
-            <timestampPattern>yyyy-MM-dd HH:mm:ss</timestampPattern>
-            <includeStackTrace>true</includeStackTrace>
-        </encoder>
+        <!-- Configurações úteis -->
+        <includeMdcData>true</includeMdcData>
+        <maxMessageSize>8192</maxMessageSize>
+        <timestampPattern>yyyy-MM-dd HH:mm:ss</timestampPattern>
+        <facility>modulo1-api</facility>
     </appender>
 
     <!-- ROOT LOGGER -->
