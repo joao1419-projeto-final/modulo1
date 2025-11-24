@@ -48,16 +48,16 @@ Iniciar a API
 
 ## 🔍 Testando a API:
 
-
+```
 ➤ Listar pessoas ativas:
 GET http://localhost:8080/pessoas
 
 
 
 ➤ Criar nova pessoa:
-
 POST http://localhost:8080/pessoas
 Content-Type: application/json
+
 
 {
     "nome": "nome exemplo",
@@ -67,13 +67,11 @@ Content-Type: application/json
 
 
 ➤ Buscar por ID:
-
 GET http://localhost:8080/pessoas/1
 
 
 
-➤ Atualizar
-
+➤ Atualizar:
 PUT http://localhost:8080/pessoas/1
 Content-Type: application/json
 
@@ -85,12 +83,13 @@ Content-Type: application/json
 
 
 
-➤ Desativar (soft delete)
+➤ Desativar (soft delete): 
+
 DELETE http://localhost:8080/pessoas/1
 
 
 
-
+```
 
 ## 📊 Acessando o Graylog
 
@@ -116,6 +115,9 @@ Faça alguma requisição na API
 
 Os logs devem aparecer automaticamente
 
+
+```
+
 📝 Estrutura de Logs (GELF UDP)
 A aplicação envia logs para o Graylog usando:
 
@@ -130,20 +132,20 @@ Exemplo de log enviado:
 
 INFO [PessoaService] Pessoa criada com sucesso - id=3
 
+```
 
+## 🧹 Derrubando toda a stack
 
-🧹 Derrubando toda a stack
-
-docker compose down
-
-
-
-Se quiser apagar bancos e dados persistidos:
-
-
-docker compose down -v
+* docker compose down
 
 
 
-Isso garante que você comece sempre com dados zerados.
+# Se quiser apagar bancos e dados persistidos:
+
+
+* docker compose down -v
+
+
+
+* Isso garante que você comece sempre com dados zerados.
 
