@@ -46,11 +46,15 @@ Iniciar a API
 
 ⚠️ Observação: Graylog e OpenSearch podem demorar alguns segundos para ficar totalmente operacionais. Aguarde cerca de 1-2 minutos após subir a stack.
 
-🔍 Testando a API
-➤ Listar pessoas ativas
+## 🔍 Testando a API:
 
+
+➤ Listar pessoas ativas:
 GET http://localhost:8080/pessoas
-➤ Criar nova pessoa
+
+
+
+➤ Criar nova pessoa:
 
 POST http://localhost:8080/pessoas
 Content-Type: application/json
@@ -60,9 +64,14 @@ Content-Type: application/json
     "dtNascimento": "xxxx-xx-xx",
     "ativo": true
 }
-➤ Buscar por ID
+
+
+➤ Buscar por ID:
 
 GET http://localhost:8080/pessoas/1
+
+
+
 ➤ Atualizar
 
 PUT http://localhost:8080/pessoas/1
@@ -73,15 +82,25 @@ Content-Type: application/json
     "dtNascimento": "1990-01-01",
     "ativo": true
 }
+
+
+
 ➤ Desativar (soft delete)
-
-
 DELETE http://localhost:8080/pessoas/1
-📊 Acessando o Graylog
+
+
+
+
+
+## 📊 Acessando o Graylog
+
+
+
 Abra no navegador:
 
 
 http://localhost:9000
+
 Login padrão:
 
 user: admin
@@ -116,9 +135,15 @@ INFO [PessoaService] Pessoa criada com sucesso - id=3
 🧹 Derrubando toda a stack
 
 docker compose down
+
+
+
 Se quiser apagar bancos e dados persistidos:
 
 
 docker compose down -v
+
+
+
 Isso garante que você comece sempre com dados zerados.
 
