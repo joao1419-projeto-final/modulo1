@@ -100,20 +100,28 @@ Abra no navegador:
 
 http://localhost:9000
 
+```
+
 Login padrão:
 
 user: admin
 
 senha: admin
 
-A senha já está configurada no docker-compose.yml para garantir login imediato.
+```
 
-Verificando se os logs estão chegando
+* A senha já está configurada no docker-compose.yml para garantir login imediato.
+
+## Verificando se os logs estão chegando:
+
+```
 Vá em Search → Streams → All messages
 
 Faça alguma requisição na API
 
 Os logs devem aparecer automaticamente
+
+```
 
 
 ```
