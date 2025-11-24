@@ -124,9 +124,11 @@ Os logs devem aparecer automaticamente
 ```
 
 
+
+## 📝 Estrutura de Logs (GELF UDP)
+
 ```
 
-📝 Estrutura de Logs (GELF UDP)
 A aplicação envia logs para o Graylog usando:
 
 logback-spring.xml
@@ -142,13 +144,13 @@ INFO [PessoaService] Pessoa criada com sucesso - id=3
 
 ```
 
-## 🧹 Derrubando toda a stack
+# 🧹 Derrubando toda a stack
 
 * docker compose down
 
 
 
-# Se quiser apagar bancos e dados persistidos:
+### Se quiser apagar bancos e dados persistidos:
 
 
 * docker compose down -v
