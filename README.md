@@ -28,8 +28,13 @@ Projeto referente ao **Módulo 1**: API REST para gerenciamento de Pessoas utili
 
 Na raiz do projeto, execute:
 
+```
 
 docker compose up -d --build
+
+
+```
+
 Isso vai:
 
 Buildar a aplicação Java
